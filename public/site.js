@@ -204,6 +204,27 @@ const form = document.querySelector('form');
 const statusLine = document.querySelector('#status');
 const send = form.querySelector('button');
 const sendLabel = send.querySelector('span');
+const onGitHubPages = location.hostname.endsWith('.github.io');
+
+if (onGitHubPages) {
+  document.querySelector('#contact-instructions').textContent =
+    'Draft your message here, then copy it and send it to me on LinkedIn.';
+  sendLabel.textContent = 'Copy message';
+  send.querySelector('svg').remove();
+}
+
+async function copyDraft(fields) {
+  const draft = [fields.subject, fields.message, fields.name + ' · ' + fields.email].join('\n\n');
+  try {
+    await navigator.clipboard.writeText(draft);
+    const linkedIn = document.querySelector('.profile-links a').cloneNode(true);
+    linkedIn.textContent = 'Open LinkedIn';
+    statusLine.replaceChildren('Message copied. ', linkedIn, ' to send it.');
+  } catch {
+    statusLine.textContent = 'Clipboard access is blocked. Copy the text manually to send it on LinkedIn.';
+  }
+}
+
 form.addEventListener('input', event => event.target.setCustomValidity(''));
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -215,6 +236,7 @@ form.addEventListener('submit', async event => {
     return;
   }
   const fields = Object.fromEntries(new FormData(form));
+  if (onGitHubPages) return copyDraft(fields);
   const inputs = form.querySelectorAll('[required]');
   inputs.forEach(input => { input.readOnly = true; });
   send.disabled = true;

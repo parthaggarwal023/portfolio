@@ -9,7 +9,11 @@ The portfolio uses plain HTML, CSS and JavaScript in `public/` and a Node.js fun
 - Run `npx vercel dev` for a local preview or deploy the main branch through Vercel.
 - Submit the form from the production URL. Complete FormSubmit’s inbox activation if prompted, then verify a second submission reaches the intended inbox with the sender’s name, email, subject and message.
 
-The website displays a failure message and keeps the visitor’s text if the delivery service does not confirm submission. A static preview of `public/` alone supports browsing and downloads. The contact endpoint requires the function runtime.
+The website displays a failure message and keeps the visitor’s text if the delivery service does not confirm submission.
+
+## GitHub Pages
+
+The `gh-pages` branch contains the contents of `public/`. GitHub Pages serves static files, so visitors can copy their draft and send it on LinkedIn. On Vercel, the form uses the private email function in `api/contact.js`. Import **main** when connecting this repository to Vercel.
 
 ## Updating the résumé
 
