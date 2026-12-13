@@ -6,8 +6,9 @@ The portfolio uses plain HTML, CSS and JavaScript in `public/` and a Node.js fun
 
 - Use the repository root as the Vercel project directory. Vercel reads the output directory from `vercel.json`.
 - Add the destination inbox as a sensitive server environment variable named `CONTACT_RECIPIENT`. Keep the address out of the repository.
-- Run `npx vercel dev` for a local preview or deploy the main branch through Vercel.
-- Submit the form from the production URL. Complete FormSubmit’s inbox activation if prompted, then verify a second submission reaches the intended inbox with the sender’s name, email, subject and message.
+- Connect AgentMail to the production project through Vercel Marketplace. The integration supplies the server-only `AGENTMAIL_API_KEY`. The first submission provisions one sending inbox with the client ID `parth-portfolio-contact`.
+- Run `npx vercel dev` for a local preview or deploy the main branch through Vercel. Production variables apply to new deployments.
+- Submit the form from the production URL and verify the message reaches the intended inbox. Replies go to the email address entered by the visitor.
 
 The website displays a failure message and keeps the visitor’s text if the delivery service does not confirm submission.
 
