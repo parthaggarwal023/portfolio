@@ -49,16 +49,20 @@ module.exports = async function contact(request, response) {
   const ip = headers['x-real-ip'] || request.socket.remoteAddress;
   if (overLimit(ip)) return reject(429, 'limit');
 
-  const recipient = process.env.CONTACT_RECIPIENT;
-  if (!recipient) return reject(503, 'unavailable');
-  const site = process.env.VERCEL_PROJECT_PRODUCTION_URL || headers.host;
+  const recipient = process.env.CONTACT_RECIPIENT?.trim();
+  if (!recipient || !/^[^\s@/?#]+@[^\s@/?#]+$/.test(recipient)) return reject(503, 'unavailable');
+  const site = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL
+    : origin;
   try {
-    const upstream = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(recipient), {
+    const upstream = await fetch('https://formsubmit.co/ajax/' + recipient, {
       method: 'POST',
+      redirect: 'manual',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'Referer': 'https://' + site + '/'
+        'Origin': site,
+        'Referer': site + '/'
       },
       body: JSON.stringify({
         ...fields,
@@ -68,13 +72,23 @@ module.exports = async function contact(request, response) {
       }),
       signal: AbortSignal.timeout(20000)
     });
-    if (!upstream.ok) return reject(502, 'unavailable');
+    // Never log the request URL, provider body or message fields.
+    if (!upstream.ok) {
+      console.warn('Contact provider HTTP status', upstream.status);
+      return reject(502, 'unavailable');
+    }
     const result = await upstream.json();
-    if (String(result.success) !== 'true' || /activat|confirm your/i.test(result.message)) {
+    if (/activat|confirm your/i.test(result.message)) {
+      console.warn('Contact provider requires inbox activation');
+      return reject(503, 'unavailable');
+    }
+    if (String(result.success) !== 'true') {
+      console.warn('Contact provider declined the submission');
       return reject(503, 'unavailable');
     }
     return response.status(200).json({sent: true});
-  } catch {
+  } catch (error) {
+    console.warn('Contact provider request failed', error.name);
     return reject(502, 'unavailable');
   }
 };
